@@ -1,4 +1,4 @@
-module github.com/go-utils2/cron2
+module github.com/go-kitbox/cron
 
 go 1.24.5
 
