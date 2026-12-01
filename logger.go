@@ -18,42 +18,42 @@ var DiscardLogger Logger = PrintfLogger(log.New(ioutil.Discard, "", 0))
 // 它是github.com/go-logr/logr接口的子集。
 type Logger interface {
 	// Info 记录关于cron操作的常规消息。
-	Info(msg string, keysAndValues ...interface{})
+	Info(msg string, keysAndValues ...any)
 	// Error 记录错误条件。
-	Error(err error, msg string, keysAndValues ...interface{})
+	Error(err error, msg string, keysAndValues ...any)
 }
 
 // PrintfLogger 将基于Printf的记录器（如标准库"log"）
 // 包装成仅记录错误的Logger接口实现。
-func PrintfLogger(l interface{ Printf(string, ...interface{}) }) Logger {
+func PrintfLogger(l interface{ Printf(string, ...any) }) Logger {
 	return printfLogger{l, false}
 }
 
 // VerbosePrintfLogger 将基于Printf的记录器（如标准库"log"）
 // 包装成记录所有内容的Logger接口实现。
-func VerbosePrintfLogger(l interface{ Printf(string, ...interface{}) }) Logger {
+func VerbosePrintfLogger(l interface{ Printf(string, ...any) }) Logger {
 	return printfLogger{l, true}
 }
 
 type printfLogger struct {
-	logger  interface{ Printf(string, ...interface{}) }
+	logger  interface{ Printf(string, ...any) }
 	logInfo bool
 }
 
-func (pl printfLogger) Info(msg string, keysAndValues ...interface{}) {
+func (pl printfLogger) Info(msg string, keysAndValues ...any) {
 	if pl.logInfo {
 		keysAndValues = formatTimes(keysAndValues)
 		pl.logger.Printf(
 			formatString(len(keysAndValues)),
-			append([]interface{}{msg}, keysAndValues...)...)
+			append([]any{msg}, keysAndValues...)...)
 	}
 }
 
-func (pl printfLogger) Error(err error, msg string, keysAndValues ...interface{}) {
+func (pl printfLogger) Error(err error, msg string, keysAndValues ...any) {
 	keysAndValues = formatTimes(keysAndValues)
 	pl.logger.Printf(
 		formatString(len(keysAndValues)+2),
-		append([]interface{}{msg, "error", err}, keysAndValues...)...)
+		append([]any{msg, "error", err}, keysAndValues...)...)
 }
 
 // formatString 为键/值的数量返回类似logfmt的格式字符串。
@@ -73,8 +73,8 @@ func formatString(numKeysAndValues int) string {
 }
 
 // formatTimes 将任何time.Time值格式化为RFC3339。
-func formatTimes(keysAndValues []interface{}) []interface{} {
-	var formattedArgs []interface{}
+func formatTimes(keysAndValues []any) []any {
+	var formattedArgs []any
 	for _, arg := range keysAndValues {
 		if t, ok := arg.(time.Time); ok {
 			arg = t.Format(time.RFC3339)
